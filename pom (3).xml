@@ -1,0 +1,25 @@
+package com.ltimindtree.knowledge.to;
+
+import java.util.List;
+import java.util.Map;
+
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@ToString
+public class DefectClusterTO {
+
+	private int projectId;
+	private String startTimeStamp;
+	private String endTimeStamp;
+	private int timeLapsePeriodInDays = 0;
+	private int projectConnectorId;
+	private int baseLimit;
+	private int baseOffset;
+	private List<String> fieldList;
+	private List<Map<String, Object>> query;
+
+}

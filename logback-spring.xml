@@ -1,0 +1,253 @@
+package com.ltimindtree.knowledge.controller;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ltimindtree.common.exception.CustomException;
+import com.ltimindtree.common.utils.CustomValidators;
+import com.ltimindtree.common.constants.CommonConstants;
+import com.ltimindtree.knowledge.service.CKUseCaseChangeImpactAnalysisService;
+import com.ltimindtree.knowledge.to.DefectClusterTO;
+import com.ltimindtree.knowledge.to.MLContextualSearchTO;
+import com.ltimindtree.knowledge.to.XhotspotTO;
+
+
+@RestController
+@RequestMapping("/change-impact-analysis")
+public class CKUseCaseChangeImpactAnalysisController {
+
+	private static final Logger logger = LoggerFactory
+			.getLogger(CKUseCaseChangeImpactAnalysisController.class);
+
+	@Autowired
+	CKUseCaseChangeImpactAnalysisService cKUseCaseChangeImpactAnalysisService;
+
+	/**
+	 * UC1.1.1L1 - list of SDLC Entity ID correlated with the given search criteria
+	 * 
+	 * @param mlContextualSearchTO
+	 * @param authToken
+	 * @return
+	 */
+	@SuppressWarnings("rawtypes")
+	@PostMapping(path = "/ml-search/entities", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity getCorrelatedEntitiesForSearchCriteria(@RequestBody MLContextualSearchTO mlContextualSearchTO,
+			@RequestHeader(CommonConstants.ACCESS_TOKEN) String authToken) {
+		logger.info("-------------------------------------UC1.1.1L1-----------------------------------------");
+		Map<String, Object> result = new HashMap<>();
+		try {
+			Map<String, Object> resultObj = cKUseCaseChangeImpactAnalysisService
+					.getCorrelatedEntitiesForSearchCriteria(authToken, mlContextualSearchTO);
+
+			if (resultObj != null) {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.SUCCESS);
+				result.put(CommonConstants.DATA, resultObj);
+			} else {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.NO_DATA_FOUND);
+			}
+			return ResponseEntity.status(HttpStatus.OK).body(result);
+		} catch (Exception e) {
+			return CustomException.handleException(e);
+		}
+	}
+
+	/**
+	 * UC1.1.1L2 - attributes of SDLC Entity ID correlated with the given search
+	 * criteria
+	 * 
+	 * @param mlContextualSearchTO
+	 * @param authToken
+	 * @return
+	 */
+	@SuppressWarnings("rawtypes")
+	@PostMapping(path = "/ml-search/entities/attributes", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity getCorrelatedEntitiesForSearchCriteriaAttributes(
+			@RequestBody MLContextualSearchTO mlContextualSearchTO,
+			@RequestHeader(CommonConstants.ACCESS_TOKEN) String authToken) {
+		logger.info("-------------------------------------UC1.1.1L2-----------------------------------------");
+		Map<String, Object> result = new HashMap<>();
+		try {
+			Map<String, Object> resultObj = cKUseCaseChangeImpactAnalysisService
+					.getCorrelatedEntitiesForSearchCriteriaAttributes(authToken, mlContextualSearchTO);
+
+			if (resultObj != null) {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.SUCCESS);
+				result.put(CommonConstants.DATA, resultObj);
+			} else {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.NO_DATA_FOUND);
+			}
+			return ResponseEntity.status(HttpStatus.OK).body(result);
+		} catch (Exception e) {
+			return CustomException.handleException(e);
+		}
+	}
+
+	/**
+	 * UC1.2L1 - All Cluster names and respective Weightage for each cluster
+	 * 
+	 * @param xHotSpotTO
+	 * @param authToken
+	 * @return
+	 */
+	@SuppressWarnings("rawtypes")
+	@PostMapping(path = "/hotspot-clusters", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity getEntityHotspots(@RequestBody XhotspotTO xHotSpotTO,
+			@RequestHeader(CommonConstants.ACCESS_TOKEN) String authToken) {
+		logger.info("-------------------------------------UC1.2L1-----------------------------------------");
+		Map<String, Object> result = new HashMap<>();
+		try {
+			CustomValidators.validateNull(xHotSpotTO, CommonConstants.REQUEST_BODY);
+			CustomValidators.validateNull(xHotSpotTO, Map.of(CommonConstants.PROJECT_ID,
+					CommonConstants.PROJECT_ID2));
+			Map<Integer, Object> resultObj = cKUseCaseChangeImpactAnalysisService.getHotspotClusters(authToken,
+					xHotSpotTO);
+			if (resultObj != null) {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.SUCCESS);
+				result.put(CommonConstants.DATA, resultObj);
+			} else {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.NO_DATA_FOUND);
+			}
+			return ResponseEntity.status(HttpStatus.OK).body(result);
+		} catch (Exception e) {
+			return CustomException.handleException(e);
+		}
+	}
+
+	/**
+	 * UC1.2L2 - Entity ID associated with each of the cluster names
+	 * 
+	 * @param xHotSpotTO
+	 * @param authToken
+	 * @return
+	 */
+	@SuppressWarnings("rawtypes")
+	@PostMapping(path = "/hotspot-clusters/entities", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity getHotspotClustersEntities(@RequestBody XhotspotTO xHotSpotTO,
+			@RequestHeader(CommonConstants.ACCESS_TOKEN) String authToken) {
+		logger.info("-------------------------------------UC1.2L2-----------------------------------------");
+		Map<String, Object> result = new HashMap<>();
+		try {
+			CustomValidators.validateNull(xHotSpotTO, CommonConstants.REQUEST_BODY);
+			CustomValidators.validateNull(xHotSpotTO, Map.of(CommonConstants.PROJECT_ID,
+					CommonConstants.PROJECT_ID2));
+			CustomValidators.validateNull(xHotSpotTO.getType(), CommonConstants.TYPE);
+			CustomValidators.validateNull(xHotSpotTO.getMlConfigurationId(), CommonConstants.ML_CONFIGURATION_ID);
+
+			Object resultObj = cKUseCaseChangeImpactAnalysisService.getHotspotClustersEntities(authToken, xHotSpotTO);
+			if (resultObj != null) {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.SUCCESS);
+				result.put(CommonConstants.DATA, resultObj);
+			} else {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.NO_DATA_FOUND);
+			}
+			return ResponseEntity.status(HttpStatus.OK).body(result);
+		} catch (Exception e) {
+			return CustomException.handleException(e);
+		}
+	}
+
+	/**
+	 * UC1.2L3 - Attributes of Entity IDs associated with each of the cluster names
+	 * 
+	 * @param xHotSpotTO
+	 * @param authToken
+	 * @return
+	 */
+	@SuppressWarnings("rawtypes")
+	@PostMapping(path = "/hotspot-clusters/entities/attributes", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity getHotspotClustersEntitiesAttributes(@RequestBody XhotspotTO xHotSpotTO,
+			@RequestHeader(CommonConstants.ACCESS_TOKEN) String authToken) {
+		logger.info("-------------------------------------UC1.2L3-----------------------------------------");
+		Map<String, Object> result = new HashMap<>();
+		try {
+			CustomValidators.validateNull(xHotSpotTO, CommonConstants.REQUEST_BODY);
+			CustomValidators.validateNull(xHotSpotTO, Map.of(CommonConstants.PROJECT_ID,
+					CommonConstants.PROJECT_ID2));
+			Object resultObj = cKUseCaseChangeImpactAnalysisService.getHotspotClustersEntitiesAttributes(authToken,
+					xHotSpotTO);
+			if (resultObj != null) {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.SUCCESS);
+				result.put(CommonConstants.DATA, resultObj);
+			} else {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.NO_DATA_FOUND);
+			}
+			return ResponseEntity.status(HttpStatus.OK).body(result);
+		} catch (Exception e) {
+			return CustomException.handleException(e);
+		}
+	}
+
+	@PostMapping(path = "/defect-cluster-time-lapse", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<Object> defectClusterTimeLapse(@RequestHeader(CommonConstants.ACCESS_TOKEN) String accessToken,
+			@RequestBody DefectClusterTO inputData) {
+		logger.info("-------------------------------UC_Defect_Cluster_Time_Lapse------------------------------------");
+		Map<String, Object> result = new HashMap<>();
+		try {
+			CustomValidators.validateNull(inputData, CommonConstants.REQUEST_BODY);
+			CustomValidators.validateNull(inputData,
+					Map.of(CommonConstants.PROJECT_ID,
+							CommonConstants.PROJECT_ID2,
+							CommonConstants.START_TIME_STAMP,
+							CommonConstants.START_TIME_STAMP_2,
+							CommonConstants.END_TIME_STAMP,
+							CommonConstants.END_TIME_STAMP_2));
+			CustomValidators.validateNegative(inputData.getTimeLapsePeriodInDays(),
+					CommonConstants.TIME_LAPSE_PERIOD_IN_DAYS);
+			validateInputTO(inputData);
+
+			List<Map<String, Object>> resultObj = cKUseCaseChangeImpactAnalysisService
+					.getDefectClusterTimeLapse(accessToken, inputData);
+
+			if (resultObj != null) {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.SUCCESS);
+				result.put(CommonConstants.DATA, resultObj);
+			} else {
+				result.put(CommonConstants.STATUS,
+						CommonConstants.NO_DATA_FOUND);
+			}
+			return ResponseEntity.status(HttpStatus.OK).body(result);
+		} catch (ParseException pe) {
+			CustomException ce = new CustomException(HttpStatus.BAD_REQUEST,
+					"please send valid timestamp, for example -> '2023-01-05T13:22:11.234Z'.");
+			return CustomException.handleException(ce);
+		} catch (Exception e) {
+			return CustomException.handleException(e);
+		}
+	}
+
+	private void validateInputTO(DefectClusterTO inputData) throws ParseException {
+
+		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.sss'Z'");
+		dateFormat.setLenient(true);
+		dateFormat.parse(inputData.getStartTimeStamp());
+		dateFormat.parse(inputData.getEndTimeStamp());
+
+	}
+
+}
